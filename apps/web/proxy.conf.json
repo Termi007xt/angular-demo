@@ -1,0 +1,31 @@
+{
+  "//": [
+    "Dev-server proxy. This is Angular's equivalent of CRA's `\"proxy\": \"...\"`",
+    "field or Vite's `server.proxy` block — same idea, different file, wired in",
+    "through angular.json → serve → options → proxyConfig.",
+    "",
+    "WHY PROXY INSTEAD OF ENABLING CORS ON THE API:",
+    "A proxy makes the browser see one origin, which is how the app is actually",
+    "deployed (a reverse proxy in front of both). Turning on CORS in development",
+    "instead papers over a whole class of problem that then shows up for the",
+    "first time in production.",
+    "",
+    "/config.json is proxied too, because runtime config is fetched before the",
+    "app bootstraps — see core/config/load-runtime-config.ts."
+  ],
+  "/api": {
+    "target": "http://localhost:4000",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/config.json": {
+    "target": "http://localhost:4000",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/images": {
+    "target": "http://localhost:4000",
+    "secure": false,
+    "changeOrigin": true
+  }
+}

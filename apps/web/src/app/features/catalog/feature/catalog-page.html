@@ -1,0 +1,145 @@
+<section class="hero">
+  <h1 class="hero__title">Coffee equipment, chosen carefully</h1>
+  <p class="hero__lede">
+    A small catalogue built to demonstrate Angular 22. Open the
+    <strong>Explain</strong> panel to see what each screen is teaching, and
+    read the file paths it lists — the code is the real lesson.
+  </p>
+</section>
+
+<div class="controls">
+  <div class="controls__search">
+    <label class="visually-hidden" for="catalog-search">Search products</label>
+    <input
+      id="catalog-search"
+      type="search"
+      class="field__input"
+      placeholder="Search brewers, grinders, filters…"
+      [value]="searchInput()"
+      (input)="onSearchInput($event)"
+    />
+    @if (searchInput() !== search()) {
+      <!--
+        Visible proof that debouncing is happening. `searchInput` updates on
+        every keystroke; `search` lags 300ms behind it. Two signals, one
+        derived from the other through an RxJS operator.
+      -->
+      <span class="controls__debounce">waiting…</span>
+    }
+  </div>
+
+  <div class="controls__filters" role="group" aria-label="Filter by category">
+    @for (option of categories; track option) {
+      <button
+        type="button"
+        class="chip"
+        [class.chip--active]="category() === option"
+        [attr.aria-pressed]="category() === option"
+        (click)="setCategory(option)"
+      >
+        {{ option }}
+      </button>
+    }
+  </div>
+
+  <p class="controls__count">{{ resultSummary() }}</p>
+</div>
+
+<!--
+  THE THREE STATES OF A RESOURCE.
+
+  Read this block next to the React version in the component comment. There is
+  no `loading` variable to keep in sync, no `error` to reset before each
+  request, and no way for two of these branches to be true at once.
+-->
+@if (products.isLoading()) {
+  <div class="grid" aria-busy="true">
+    <!-- Skeletons, not a spinner: the layout does not jump when data lands. -->
+    @for (placeholder of [1, 2, 3, 4, 5, 6]; track placeholder) {
+      <div class="skeleton"></div>
+    }
+  </div>
+} @else if (products.error()) {
+  <app-error-state [error]="products.error()" (retry)="products.reload()" />
+} @else {
+  <div class="grid">
+    <!--
+      `track product.id` is MANDATORY — Angular will not compile a @for
+      without it.
+
+      React's `key` is a strong suggestion; a missing one is a console
+      warning. Angular makes it a compile error because the consequences are
+      worse here: with `track $index`, editing a list reuses the DOM node at
+      that position, so focus, scroll position, text selection and any
+      uncontrolled input state jump to the wrong row. Watch it happen on the
+      /learn page, demo 2.
+    -->
+    @for (product of products.value().items; track product.id; let i = $index) {
+      <app-product-card
+        [product]="product"
+        [inCart]="cart.quantityOf(product.id)"
+        [priority]="i < 3"
+        (added)="addToCart($event)"
+      />
+    } @empty {
+      <!--
+        @empty runs when the collection is empty. In React this was
+        `items.length === 0 ? <Empty/> : items.map(…)`, which meant writing the
+        collection expression twice.
+      -->
+      <app-empty-state title="Nothing matches that" icon="🔍" class="grid__empty">
+        Try a different search term, or clear the category filter.
+        <button slot="actions" type="button" class="btn btn--ghost" (click)="setCategory('all')">
+          Show everything
+        </button>
+      </app-empty-state>
+    }
+  </div>
+
+  @if (hasPrevious() || hasNext()) {
+    <nav class="pager" aria-label="Pagination">
+      <button type="button" class="btn btn--ghost btn--sm" [disabled]="!hasPrevious()" (click)="previousPage()">
+        ← Previous
+      </button>
+      <span class="pager__label">Page {{ pageNumber() }}</span>
+      <button type="button" class="btn btn--ghost btn--sm" [disabled]="!hasNext()" (click)="nextPage()">
+        Next →
+      </button>
+    </nav>
+  }
+}
+
+<!--
+  ============================================================================
+  @defer — declarative lazy loading, with the triggers built in
+  ============================================================================
+
+  `on viewport` means: do not download this component's JavaScript, do not
+  construct it, and do not make its HTTP request, until the placeholder
+  scrolls into view.
+
+  WHAT THIS REPLACES:
+    const Rec = React.lazy(() => import('./RecommendationStrip'));
+    const ref = useRef(null);
+    const [visible, setVisible] = useState(false);
+    useEffect(() => {
+      const io = new IntersectionObserver(([e]) => e.isIntersecting && setVisible(true));
+      io.observe(ref.current);
+      return () => io.disconnect();
+    }, []);
+    <div ref={ref}>{visible && <Suspense fallback={<Skeleton/>}><Rec/></Suspense>}</div>
+
+  Other triggers, all built in: `on idle`, `on interaction`, `on hover`,
+  `on timer(2s)`, `on immediate`, and `when someSignal()`.
+
+  Open devtools → Network, scroll down, and watch a separate chunk load.
+-->
+@defer (on viewport) {
+  <app-recommendation-strip (added)="products.reload()" />
+} @placeholder (minimum 200ms) {
+  <div class="rec-placeholder" aria-hidden="true"></div>
+} @loading (minimum 300ms) {
+  <div class="rec-placeholder rec-placeholder--loading">Loading recommendations…</div>
+} @error {
+  <p class="rec-placeholder">Recommendations could not be loaded.</p>
+}

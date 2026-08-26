@@ -1,0 +1,74 @@
+<h1 class="title">Orders</h1>
+<p class="lede">
+  Signed in as <strong>{{ auth.userName() }}</strong>. This screen is guarded —
+  the route redirects to sign-in before the chunk is even downloaded.
+</p>
+
+<div class="search">
+  <label class="visually-hidden" for="orders-search">Search orders</label>
+  <input
+    id="orders-search"
+    type="search"
+    class="field__input"
+    placeholder="Search by reference or customer name…"
+    [value]="query()"
+    (input)="onQueryInput($event)"
+  />
+  @if (searching()) {
+    <span class="search__status"><app-spinner label="Searching" /></span>
+  }
+</div>
+
+<!--
+  The cancellation counters. Type quickly and watch "started" outpace
+  "rendered" — the gap is requests switchMap aborted mid-flight.
+
+  Open the API terminal at the same time: you will see every prefix arrive
+  server-side, and see the client give up on the ones it no longer wants.
+-->
+<dl class="counters">
+  <div class="counters__item">
+    <dt>Requests started</dt>
+    <dd>{{ requestsStarted() }}</dd>
+  </div>
+  <div class="counters__item">
+    <dt>Responses rendered</dt>
+    <dd>{{ responsesRendered() }}</dd>
+  </div>
+  <div class="counters__item counters__item--accent">
+    <dt>Cancelled by switchMap</dt>
+    <dd>{{ cancelled() }}</dd>
+  </div>
+</dl>
+
+@if (searchError(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+<section class="results" aria-label="Orders">
+  @for (row of rows(); track row.order.id) {
+    <article class="order">
+      <div class="order__main">
+        <h2 class="order__ref">{{ row.order.reference }}</h2>
+        <p class="order__customer">{{ row.order.customerName }}</p>
+      </div>
+
+      <span class="badge" [class]="'badge badge--' + row.tone">{{ row.label }}</span>
+
+      <p class="order__items">{{ row.order.itemCount }} items</p>
+      <p class="order__total">{{ row.order.total | money }}</p>
+      <time class="order__when">{{ row.order.placedAt | relativeTime }}</time>
+    </article>
+  } @empty {
+    @if (query() === '') {
+      <app-empty-state title="No orders yet" icon="📦">
+        Place one from the checkout page and it will appear here immediately —
+        orders live in the API process's memory.
+      </app-empty-state>
+    } @else {
+      <app-empty-state title="Nothing matches that search" icon="🔍">
+        Try part of a reference like <code>BB-2026</code>, or a customer name.
+      </app-empty-state>
+    }
+  }
+</section>

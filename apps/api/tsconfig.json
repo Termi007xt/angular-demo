@@ -1,0 +1,27 @@
+{
+  // The API uses the SAME strict flags as the Angular app.
+  //
+  // WHY: this repo's whole argument is that types are the contract between
+  // frontend and backend. Running the backend at a lower strictness than the
+  // frontend would undercut that argument on day one.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["ES2023"],
+    "types": ["node"],
+
+    "strict": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+
+    "noEmit": true
+  },
+  "include": ["src/**/*.ts"]
+}

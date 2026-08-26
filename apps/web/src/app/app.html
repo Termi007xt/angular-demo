@@ -1,0 +1,81 @@
+<!--
+  The shell template.
+
+  `[class.x]="expr"` is Angular's `classNames()`. `[routerLink]` is `<Link>`.
+  `routerLinkActive` is `<NavLink className={({isActive}) => …}>`.
+
+  The one piece of syntax worth pausing on is `@if (…) { }` — it is a BLOCK,
+  not an expression, so it cannot be used where a value is expected. That is
+  the deliberate constraint that makes templates statically analysable.
+-->
+
+<div class="shell" [class.shell--panel-open]="panelOpen()">
+  <header class="topbar">
+    <a class="brand" routerLink="/">
+      <span class="brand__mark" aria-hidden="true">☕</span>
+      <span class="brand__name">Bean &amp; Brew</span>
+      <span class="brand__note">an Angular 22 workshop</span>
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <!--
+        `routerLinkActive` adds a class when the link's route is active.
+        `[routerLinkActiveOptions]="{ exact: true }"` stops "/" matching
+        everything — the same trap as React Router's `end` prop.
+      -->
+      <a routerLink="/" routerLinkActive="nav__link--active" [routerLinkActiveOptions]="{ exact: true }" class="nav__link">
+        Shop
+      </a>
+      <a routerLink="/cart" routerLinkActive="nav__link--active" class="nav__link">
+        Cart
+        @if (cart.count() > 0) {
+          <span class="nav__badge">{{ cart.count() }}</span>
+        }
+      </a>
+      <a routerLink="/orders" routerLinkActive="nav__link--active" class="nav__link">Orders</a>
+      <a routerLink="/learn" routerLinkActive="nav__link--active" class="nav__link nav__link--learn">
+        Broken on purpose
+      </a>
+    </nav>
+
+    <div class="topbar__right">
+      @if (auth.isSignedIn()) {
+        <span class="who">{{ auth.userName() }}</span>
+        <button type="button" class="btn btn--ghost btn--sm" (click)="auth.signOut()">Sign out</button>
+      } @else {
+        <a routerLink="/sign-in" class="btn btn--ghost btn--sm">Sign in</a>
+      }
+
+      @if (explainPanelEnabled) {
+        <button
+          type="button"
+          class="btn btn--sm"
+          [class.btn--ghost]="!panelOpen()"
+          (click)="togglePanel()"
+          [attr.aria-pressed]="panelOpen()"
+        >
+          {{ panelOpen() ? 'Hide' : 'Explain' }}
+          @if (hasLesson() && !panelOpen()) {
+            <span class="pulse" aria-hidden="true"></span>
+          }
+        </button>
+      }
+    </div>
+  </header>
+
+  <div class="body">
+    <main class="main" id="main">
+      <!--
+        Where the routed component renders. React Router's <Outlet />.
+        Everything below the outlet is lazy-loaded per route — see app.routes.ts.
+      -->
+      <router-outlet />
+    </main>
+
+    @if (explainPanelEnabled) {
+      <app-explain-panel />
+    }
+  </div>
+
+  <app-toast-host />
+</div>

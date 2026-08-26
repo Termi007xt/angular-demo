@@ -1,0 +1,227 @@
+@if (placedOrder(); as order) {
+  <!-- Receipt state -->
+  <section class="receipt">
+    <p class="receipt__mark" aria-hidden="true">✓</p>
+    <h1 class="receipt__title">Order {{ order.reference }} placed</h1>
+    <p class="receipt__line">
+      {{ order.itemCount }} items · {{ order.total | money }} · status
+      <strong>{{ order.status }}</strong>
+    </p>
+    <div class="receipt__actions">
+      <a routerLink="/orders" class="btn">See your orders</a>
+      <button type="button" class="btn btn--ghost" (click)="startAgain()">Keep shopping</button>
+    </div>
+  </section>
+} @else if (isEmpty()) {
+  <app-empty-state title="Nothing to check out" icon="🧾">
+    Your cart is empty, so there is nothing to pay for yet.
+    <a slot="actions" routerLink="/" class="btn">Browse the shop</a>
+  </app-empty-state>
+} @else {
+  <h1 class="title">Checkout</h1>
+
+  <div class="layout">
+    <!--
+      NOTE: (submit) with $event.preventDefault() is not needed — Angular's
+      form handling here is entirely ours. We use a real <form> element for
+      semantics and keyboard behaviour (Enter submits), and call our own method.
+    -->
+    <form class="form" (submit)="$event.preventDefault(); placeOrder()" novalidate>
+      <fieldset class="group">
+        <legend class="group__legend">Contact</legend>
+
+        <div class="field">
+          <label class="field__label" for="customerName">Name</label>
+          <!--
+            [formField] binds this input to a node of the field tree.
+            It wires value, input events, touched, dirty, disabled, and the
+            aria-invalid / aria-describedby attributes — all of it.
+          -->
+          <input
+            id="customerName"
+            type="text"
+            class="field__input"
+            [class.field__input--invalid]="checkoutForm.customerName().touched() && checkoutForm.customerName().invalid()"
+            [formField]="checkoutForm.customerName"
+            autocomplete="name"
+          />
+          <!--
+            The `touched() &&` guard is what stops every field screaming at the
+            user before they have typed anything. Signal Forms tracks touched
+            for you; showing errors only after touch is YOUR policy decision,
+            made here.
+          -->
+          @if (checkoutForm.customerName().touched()) {
+            @for (error of checkoutForm.customerName().errors(); track error.kind) {
+              <p class="field__error">{{ error.message }}</p>
+            }
+          }
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            class="field__input"
+            [class.field__input--invalid]="checkoutForm.email().touched() && checkoutForm.email().invalid()"
+            [formField]="checkoutForm.email"
+            autocomplete="email"
+          />
+          @if (checkoutForm.email().touched()) {
+            @for (error of checkoutForm.email().errors(); track error.kind) {
+              <p class="field__error">{{ error.message }}</p>
+            }
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend class="group__legend">Delivery address</legend>
+
+        <div class="field">
+          <label class="field__label" for="line1">Street address</label>
+          <input
+            id="line1"
+            type="text"
+            class="field__input"
+            [class.field__input--invalid]="checkoutForm.address.line1().touched() && checkoutForm.address.line1().invalid()"
+            [formField]="checkoutForm.address.line1"
+            autocomplete="address-line1"
+          />
+          @if (checkoutForm.address.line1().touched()) {
+            @for (error of checkoutForm.address.line1().errors(); track error.kind) {
+              <p class="field__error">{{ error.message }}</p>
+            }
+          }
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label class="field__label" for="city">City</label>
+            <input
+              id="city"
+              type="text"
+              class="field__input"
+              [class.field__input--invalid]="checkoutForm.address.city().touched() && checkoutForm.address.city().invalid()"
+              [formField]="checkoutForm.address.city"
+              autocomplete="address-level2"
+            />
+            @if (checkoutForm.address.city().touched()) {
+              @for (error of checkoutForm.address.city().errors(); track error.kind) {
+                <p class="field__error">{{ error.message }}</p>
+              }
+            }
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="country">Country</label>
+            <select id="country" class="field__input" [formField]="checkoutForm.address.country">
+              @for (country of countries; track country.code) {
+                <option [value]="country.code">{{ country.label }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="postcode">Postcode</label>
+          <input
+            id="postcode"
+            type="text"
+            class="field__input"
+            [class.field__input--invalid]="checkoutForm.address.postcode().touched() && checkoutForm.address.postcode().invalid()"
+            [formField]="checkoutForm.address.postcode"
+            autocomplete="postal-code"
+          />
+          @if (checkoutForm.address.postcode().touched()) {
+            @for (error of checkoutForm.address.postcode().errors(); track error.kind) {
+              <p class="field__error">{{ error.message }}</p>
+            }
+          }
+          <p class="field__hint">
+            Try a valid US ZIP, then switch the country to United Kingdom. The
+            error appears without you touching this field again — that is the
+            cross-field validator reacting.
+          </p>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend class="group__legend">Gift options</legend>
+
+        <label class="check">
+          <input type="checkbox" [formField]="checkoutForm.giftWrap" />
+          <span>Gift wrap this order (+$5.00)</span>
+        </label>
+
+        <div class="field">
+          <label class="field__label" for="giftMessage">Gift message</label>
+          <!--
+            No [disabled] binding here. The `disabled()` rule in the schema
+            controls it, and [formField] applies it. One source of truth.
+          -->
+          <input
+            id="giftMessage"
+            type="text"
+            class="field__input"
+            [formField]="checkoutForm.giftMessage"
+            placeholder="Enabled when gift wrap is on"
+          />
+          @if (checkoutForm.giftMessage().touched()) {
+            @for (error of checkoutForm.giftMessage().errors(); track error.kind) {
+              <p class="field__error">{{ error.message }}</p>
+            }
+          }
+        </div>
+      </fieldset>
+
+      @if (formError(); as message) {
+        <p class="form__error" role="alert">{{ message }}</p>
+      }
+
+      <button type="submit" class="btn form__submit" [disabled]="submitting()">
+        @if (submitting()) {
+          Placing order…
+        } @else {
+          Place order · {{ cart.subtotal() | money }}
+        }
+      </button>
+
+      <p class="form__note">
+        The form does not block on <code>invalid()</code> here — pressing the
+        button marks everything touched and reveals the messages, which is
+        friendlier than a disabled button that never explains itself.
+      </p>
+    </form>
+
+    <aside class="side">
+      <h2 class="side__title">In this order</h2>
+      <ul class="side__list">
+        @for (item of cart.items(); track item.productId) {
+          <li class="side__item">
+            <span class="side__qty">{{ item.quantity }}×</span>
+            <span class="side__name">{{ item.name }}</span>
+            <span class="side__price">{{ item.unitPrice | money }}</span>
+          </li>
+        }
+      </ul>
+
+      <p class="side__total">
+        <span>Subtotal</span>
+        <strong>{{ cart.subtotal() | money }}</strong>
+      </p>
+
+      @if (summaryErrors().length > 0) {
+        <div class="side__errors" role="status">
+          <p class="side__errorsTitle">{{ summaryErrors().length }} to fix</p>
+          <ul>
+            @for (error of summaryErrors(); track $index) {
+              <li>{{ error.message }}</li>
+            }
+          </ul>
+        </div>
+      }
+    </aside>
+  </div>
+}

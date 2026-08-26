@@ -1,0 +1,109 @@
+<h1 class="title">Your cart</h1>
+
+@if (cart.isEmpty()) {
+  <app-empty-state title="Your cart is empty" icon="🛒">
+    Add something from the shop and it will appear here — and stay here, because
+    the cart is persisted to localStorage by an effect.
+    <a slot="actions" routerLink="/" class="btn">Browse the shop</a>
+  </app-empty-state>
+} @else {
+  <div class="layout">
+    <section class="lines" aria-label="Cart items">
+      <!--
+        Iterating `lines()`, not `cart.items()`, because the line total is
+        precomputed there. See the comment on `lines` in cart-page.ts for why
+        doing that arithmetic here would be a real performance bug.
+      -->
+      @for (item of lines(); track item.productId) {
+        <article class="line">
+          <!--
+            [ngSrc] with no `priority`: these thumbnails are below the fold,
+            so NgOptimizedImage lazy-loads them automatically. Compare with the
+            product page, where the hero image sets `priority` because it is
+            the LCP element.
+          -->
+          <img
+            class="line__img"
+            [ngSrc]="item.imageUrl"
+            [alt]="item.name"
+            width="120"
+            height="90"
+          />
+
+          <div class="line__info">
+            <h2 class="line__name">
+              <a [routerLink]="['/p', item.productId]">{{ item.name }}</a>
+            </h2>
+            <p class="line__unit">{{ item.unitPrice | money }} each</p>
+          </div>
+
+          <!--
+            The custom control, used STANDALONE with two-way binding.
+            The very same component appears on the checkout page bound to a
+            Signal Forms field with [formField]. One implementation, two
+            integration styles — that is the FormValueControl payoff.
+          -->
+          <app-quantity-stepper
+            [value]="item.quantity"
+            (valueChange)="setQuantity(item.productId, $event)"
+            [label]="'Quantity for ' + item.name"
+          />
+
+          <p class="line__total">{{ item.lineTotal | money }}</p>
+
+          <button
+            type="button"
+            class="line__remove"
+            (click)="cart.remove(item.productId)"
+            [attr.aria-label]="'Remove ' + item.name"
+          >
+            Remove
+          </button>
+        </article>
+      }
+    </section>
+
+    <aside class="summary" aria-label="Order summary">
+      <h2 class="summary__title">Summary</h2>
+
+      <dl class="summary__rows">
+        <div class="summary__row">
+          <dt>Subtotal ({{ cart.count() }} items)</dt>
+          <dd>{{ cart.subtotal() | money }}</dd>
+        </div>
+        <div class="summary__row">
+          <dt>Shipping</dt>
+          <dd>
+            @if (shipping().amountCents === 0) {
+              <span class="summary__free">Free</span>
+            } @else {
+              {{ shipping() | money }}
+            }
+          </dd>
+        </div>
+        <div class="summary__row summary__row--total">
+          <dt>Total</dt>
+          <dd>{{ total() | money }}</dd>
+        </div>
+      </dl>
+
+      @if (freeShippingRemaining(); as remaining) {
+        <p class="summary__nudge">
+          Spend {{ remaining | money }} more for free shipping.
+        </p>
+      }
+
+      <a routerLink="/checkout" class="btn summary__cta">Checkout</a>
+
+      <button type="button" class="btn btn--ghost btn--sm summary__clear" (click)="cart.clear()">
+        Clear cart
+      </button>
+
+      <p class="summary__note">
+        Open the <strong>Live signals</strong> tab in the Explain panel and change
+        a quantity. Watch <code>cart.subtotal</code> recalculate — and watch how
+        rarely it does. That is <code>computed()</code> memoisation, visible.
+      </p>
+    </aside>
+  </div>
+}

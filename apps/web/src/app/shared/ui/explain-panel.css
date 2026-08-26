@@ -1,0 +1,242 @@
+/*
+  Component styles are SCOPED BY DEFAULT.
+
+  Angular adds a generated attribute to this component's elements and rewrites
+  every selector below to match only those. So `.panel` here cannot leak out
+  and cannot be hit by a `.panel` rule elsewhere.
+
+  That is the same guarantee CSS Modules or styled-components gave you in
+  React — except it is built in, needs no import, no `styles.panel` lookup,
+  and no build plugin. Write plain CSS with plain class names.
+
+  Global styles (design tokens, resets) go in src/styles.css instead.
+  `:host` targets this component's own element, like `:root` for a component.
+*/
+
+:host {
+  display: contents;
+}
+
+.panel {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  max-height: 100dvh;
+  overflow-y: auto;
+  /* The grid track decides the width now — see the note in app.css about the
+     `auto` track that collapsed the main column to zero. */
+  width: 100%;
+  min-width: 0;
+  padding: 1.1rem 1.2rem 2rem;
+  background: var(--panel-bg);
+  border-left: 1px solid var(--line);
+  font-size: 0.85rem;
+}
+
+.panel__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.panel__eyebrow {
+  margin: 0;
+  font-size: 0.62rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.panel__title {
+  margin: 0.2rem 0 0;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.panel__close {
+  background: none;
+  border: 0;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--muted);
+  padding: 0 0.2rem;
+}
+.panel__close:hover { color: var(--text); }
+
+.panel__summary {
+  margin: 0.6rem 0 1rem;
+  color: var(--muted);
+  line-height: 1.55;
+  font-size: 0.82rem;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.6rem;
+}
+
+.tabs__btn {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.73rem;
+  cursor: pointer;
+  color: var(--muted);
+}
+.tabs__btn:hover { color: var(--text); }
+.tabs__btn--active {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  color: var(--text);
+  font-weight: 600;
+}
+.tabs__count {
+  opacity: 0.65;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel__body { padding-top: 0.9rem; }
+
+.panel__none,
+.panel__hint {
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  margin: 0 0 0.8rem;
+}
+
+.concept {
+  padding: 0.75rem 0;
+  border-bottom: 1px dashed var(--line);
+}
+.concept:last-child { border-bottom: 0; }
+
+.concept__name {
+  margin: 0 0 0.3rem;
+  font-size: 0.86rem;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color: var(--accent);
+}
+
+.concept__what {
+  margin: 0 0 0.55rem;
+  line-height: 1.55;
+  font-size: 0.82rem;
+}
+
+.concept__label {
+  margin: 0.55rem 0 0.15rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.concept__text {
+  margin: 0;
+  line-height: 1.55;
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
+.concept__react {
+  margin: 0;
+  font-size: 0.75rem;
+}
+.concept__react code {
+  display: block;
+  padding: 0.4rem 0.55rem;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  border-radius: 6px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+.concept__file {
+  margin: 0.6rem 0 0;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.concept__file code { color: var(--text); }
+
+.gotcha {
+  padding: 0.7rem 0.8rem;
+  margin-bottom: 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
+  border-radius: 10px;
+}
+.gotcha__symptom {
+  margin: 0 0 0.45rem;
+  font-weight: 650;
+  line-height: 1.45;
+  font-size: 0.82rem;
+}
+.gotcha__row {
+  margin: 0.25rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.gotcha__key {
+  display: inline-block;
+  min-width: 3.2rem;
+  font-weight: 700;
+  color: var(--text);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.qa {
+  border-bottom: 1px dashed var(--line);
+  padding: 0.55rem 0;
+}
+.qa__q {
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1.45;
+  font-size: 0.82rem;
+}
+.qa__a {
+  margin: 0.5rem 0 0.2rem;
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 0.81rem;
+}
+
+.signals {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+}
+.signals th {
+  text-align: left;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  padding: 0.3rem 0.4rem;
+}
+.signals td {
+  padding: 0.35rem 0.4rem;
+  border-bottom: 1px solid var(--line);
+}
+.signals__value {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color: var(--accent);
+}
+.signals__num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

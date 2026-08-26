@@ -1,0 +1,32 @@
+/*
+  Build config for the application itself.
+
+  NOTE THE EXCLUDES. Alongside many Angular files in this repo there is a
+  sibling "react-reference" .tsx file containing the React code you would have
+  written to do the same job. They exist to be READ side by side with the
+  Angular file, never compiled — this project has no React dependency.
+
+  TypeScript's ".ts" include glob does not match ".tsx" anyway, but the
+  exclusion is written out explicitly so nobody has to work that out, and so
+  the intent survives someone later adding "jsx" support for an unrelated
+  reason. Each reference file also carries a @ts-nocheck pragma so your editor
+  stays quiet when you open one directly.
+
+  (Incidental lesson: the first draft of this comment contained a literal
+  glob with an asterisk-slash in it, which closed the block comment early and
+  broke the build with a baffling "Unexpected * in JSON". Comments in JSONC
+  are still parsed — they are not a free-text zone.)
+*/
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": [
+    "src/**/*.ts"
+  ],
+  "exclude": [
+    "src/**/*.spec.ts",
+    "src/**/*.react-reference.tsx"
+  ]
+}

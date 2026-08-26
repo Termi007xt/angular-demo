@@ -1,0 +1,169 @@
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--muted);
+  padding: 3rem 0;
+}
+
+.detail {
+  display: grid;
+  gap: 2rem;
+  align-items: start;
+}
+@media (min-width: 820px) {
+  .detail { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+.detail__media {
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--accent-soft);
+}
+.detail__media img { width: 100%; height: auto; display: block; }
+
+.detail__info { min-width: 0; }
+
+.detail__category {
+  margin: 0 0 0.3rem;
+  font-size: 0.66rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.detail__name {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.15;
+}
+
+.detail__rating {
+  margin: 0 0 0.9rem;
+  font-size: 0.84rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.detail__rating--none { font-style: italic; }
+.detail__stars { color: var(--warn); }
+
+.detail__description {
+  margin: 0 0 1.2rem;
+  line-height: 1.65;
+  color: var(--text);
+  max-width: 52ch;
+}
+
+.detail__price {
+  margin: 0 0 1.2rem;
+  font-size: 1.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail__buy {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.2rem;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.stepper__btn {
+  border: 0;
+  background: none;
+  padding: 0.4rem 0.7rem;
+  font-size: 1rem;
+  cursor: pointer;
+  color: var(--text);
+}
+.stepper__btn:hover { background: var(--accent-soft); }
+.stepper__value {
+  min-width: 2.2rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.detail__incart { font-size: 0.8rem; color: var(--muted); }
+.detail__soldout { color: var(--muted); font-style: italic; }
+
+.detail__sku {
+  margin: 0 0 0.8rem;
+  font-size: 0.76rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.sku {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.76rem;
+  border: 1px dashed var(--line);
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 0.12rem 0.4rem;
+  cursor: pointer;
+  color: var(--text);
+}
+.sku[data-copied='true'] { border-color: var(--success); color: var(--success); }
+
+.detail__hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.55;
+  max-width: 46ch;
+  padding: 0.6rem 0.75rem;
+  background: var(--accent-soft);
+  border-radius: 8px;
+}
+
+/*
+  The @defer placeholder is deliberately TALL (16rem).
+
+  Two reasons, both real:
+
+  1. A zero-height or short placeholder is already inside the viewport when
+     the page renders, so `on viewport` fires immediately and the defer saves
+     nothing. Giving the placeholder the approximate height of its eventual
+     content is what makes the trigger meaningful.
+
+  2. It keeps the related-products strip below the fold. Without that, a
+     related image that is already in the browser cache (because you came from
+     the catalog) can paint before the hero image decodes and win Largest
+     Contentful Paint — which makes NgOptimizedImage log NG02955 telling you
+     to mark it `priority`. Marking a below-fold image priority would be the
+     WRONG fix; keeping it out of the initial viewport is the right one.
+*/
+.defer-slot {
+  margin-top: 2rem;
+  min-height: 16rem;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.related { margin-top: 2.5rem; }
+.related__title { margin: 0 0 0.9rem; font-size: 1.1rem; }
+.related__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 1rem;
+}

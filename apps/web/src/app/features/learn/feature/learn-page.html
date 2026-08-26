@@ -1,0 +1,128 @@
+<header class="head">
+  <h1 class="head__title">Broken on purpose</h1>
+  <p class="head__lede">
+    Eight bugs that are <strong>silent</strong> — no exception, no console
+    error, no failing test. They are the ones that reach production, and the
+    ones an AI agent will write for you unless your prompt rules them out.
+    Toggle each between Broken and Fixed and watch the difference.
+  </p>
+  <div class="head__actions">
+    <button type="button" class="btn btn--sm" (click)="breakAll()">Break everything</button>
+    <button type="button" class="btn btn--ghost btn--sm" (click)="fixAll()">Fix everything</button>
+  </div>
+</header>
+
+<app-demo-card
+  [index]="1"
+  title="Mutating an array instead of replacing it"
+  instruction="Press Add a roast several times. In Broken mode the list stops growing while the real array keeps filling up."
+  symptom="State changes but the UI does not update. No error of any kind."
+  cause="Signals compare by reference. push() mutates in place, so the reference is unchanged and Angular correctly concludes nothing happened."
+  fix="Always produce a new value: items.update(list => [...list, next])."
+  inReact="The same rule applied to useState — but React often re-rendered anyway for other reasons, so the bug was intermittent rather than deterministic."
+  [(broken)]="mutation"
+>
+  <app-mutation-demo [broken]="mutation()" />
+</app-demo-card>
+
+<app-demo-card
+  [index]="2"
+  title="track $index on data that reorders"
+  instruction="Type into the first row's input, then press Shuffle rows. In Broken mode your text stays behind while the names move."
+  symptom="Input values, focus, scroll position and selection jump to the wrong row when a list reorders."
+  cause="track $index makes the POSITION the identity, so Angular reuses the DOM node at that position and only rewrites the text."
+  fix="track a stable id. Angular refuses to compile a @for without a track expression precisely because this matters."
+  inReact="Identical semantics for key — but React reconciles a virtual tree, which often hides the damage. Angular writes to the real DOM, so you see it immediately."
+  [(broken)]="track"
+>
+  <app-track-demo [broken]="track()" />
+</app-demo-card>
+
+<app-demo-card
+  [index]="3"
+  title="An effect that writes the state it reads"
+  instruction="Drag either slider. In Broken mode the total balloons and the run counter races to its safety cap."
+  symptom="A value grows without bound, the app freezes, or change detection never settles."
+  cause="effect() tracks everything it reads. Reading a signal and then writing it creates a cycle with no exit condition."
+  fix="It was never an effect. A value derived from other values is a computed(). Ask: computed? resource? linkedSignal? Only then effect."
+  inReact="useEffect(() => setTotal(...), [price, qty]) is fine, because the dependency array excludes total. Angular effects have no such list, so the same shape loops."
+  [(broken)]="effectLoop"
+>
+  <app-effect-loop-demo [broken]="effectLoop()" />
+</app-demo-card>
+
+<app-demo-card
+  [index]="4"
+  title="Calling a method from the template"
+  instruction="Type in the unrelated text box and watch the invocation counter. In Broken mode it climbs on every keystroke."
+  symptom="Unbounded work: the method runs on every change detection cycle, for every row it appears in."
+  cause="Angular cannot know whether a method's return value changed, so it has to call it again every time."
+  fix="A pure pipe for display formatting, or a computed() for a derived value. Never a method call in a binding."
+  inReact="{formatPrice(p)} in JSX also re-runs every render — but 'every render' is a familiar bound, and useMemo was the escape hatch."
+  [(broken)]="templateMethod"
+>
+  <app-template-method-demo [broken]="templateMethod()" />
+</app-demo-card>
+
+<app-demo-card
+  [index]="5"
+  title="Creating an object inline in a binding"
+  instruction="Type in the text box. In Broken mode the child's render counter climbs even though its data never changes."
+  symptom="A child with OnPush re-renders constantly, and pure pipes never hit their cache."
+  cause="[config]=&quot;{ a: 1 }&quot; allocates a new object every check. A new reference reads as a changed input."
+  fix="Move it into a computed() or a readonly field so the reference is stable."
+  inReact="Exactly why React.memo fails with an inline style object or an inline arrow function — same referential identity problem, same fix. (Writing that JSX literally here broke the build: a doubled brace is Angular interpolation, even inside an attribute value.)"
+  [(broken)]="inlineObject"
+>
+  <app-inline-object-demo [broken]="inlineObject()" />
+</app-demo-card>
+
+<app-demo-card
+  [index]="6"
+  title="any at the API boundary"
+  instruction="Read the Origin row. In Broken mode the property name is misspelled — and nothing anywhere complains."
+  symptom="A misspelled property renders as empty text and ships. strictTemplates does not catch it."
+  cause="any switches off type checking for everything it touches, including templates. There is nothing left to check against."
+  fix="Type the boundary with a DTO interface, and validate at runtime with Zod. Use unknown and narrow when you genuinely do not know."
+  inReact="This was simply the default in React + JavaScript. It is the specific class of bug you moved to TypeScript to eliminate — so do not reintroduce it with any."
+  [(broken)]="anyBoundary"
+>
+  <app-any-boundary-demo [broken]="anyBoundary()" />
+</app-demo-card>
+
+<app-demo-card
+  [index]="7"
+  title="subscribe() with no teardown"
+  instruction="Mount and unmount the ticker several times. In Broken mode the live-subscription count only ever goes up."
+  symptom="Memory grows, callbacks fire for components that no longer exist, and duplicate work accumulates over a session."
+  cause="A manual .subscribe() keeps running after the component is destroyed, which also keeps the whole component reachable."
+  fix="takeUntilDestroyed(), the async pipe, or toSignal(). All three tie the subscription to the injection context automatically."
+  inReact="A useEffect that subscribes without returning a cleanup function. React at least gave you an obvious place to put the cleanup."
+  [(broken)]="leak"
+>
+  <app-leaky-subscription-demo [broken]="leak()" />
+</app-demo-card>
+
+<app-demo-card
+  [index]="8"
+  title="Storing what you could derive"
+  instruction="Press Add line, then Remove last. In Broken mode the badge and the list disagree — removeLast forgot to update the stored count."
+  symptom="Two values that should agree drift apart. The bug appears weeks after the code was written."
+  cause="A derived value was stored as its own signal and kept in sync by hand, so every new code path is a chance to forget."
+  fix="Derive it with computed(). There is nothing to keep in sync, so nothing can drift."
+  inReact="The same trap with two useStates. useMemo was the fix — computed is cheap enough that there is never a reason to store instead."
+  [(broken)]="derived"
+>
+  <app-derived-state-demo [broken]="derived()" />
+</app-demo-card>
+
+<footer class="foot">
+  <h2 class="foot__title">Now use this as a checklist</h2>
+  <p class="foot__body">
+    Every bug on this page is invisible to the compiler and to a passing test
+    suite, which means an AI agent will happily produce all eight. When you
+    review generated Angular, these are the eight things to look for by eye —
+    and <code>docs/diagnosis-runbook.md</code> maps each symptom to the exact
+    correction to give your agent.
+  </p>
+</footer>

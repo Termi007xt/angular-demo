@@ -1,0 +1,139 @@
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.7rem 1.25rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  text-decoration: none;
+  color: var(--text);
+}
+.brand__mark { font-size: 1.15rem; }
+.brand__name {
+  font-family: Georgia, serif;
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+.brand__note {
+  font-size: 0.68rem;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.nav {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+.nav__link:hover { color: var(--text); background: var(--accent-soft); }
+.nav__link--active { color: var(--text); background: var(--accent-soft); font-weight: 600; }
+.nav__link--learn { color: var(--warn); }
+
+.nav__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.who {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.pulse {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: #fff;
+  animation: blink 1.6s ease-in-out infinite;
+}
+@keyframes blink { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .pulse { animation: none; }
+}
+
+.body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+/*
+  The panel column is CLAMPED, not `auto`.
+
+  A real bug from building this app: the first version used
+  `grid-template-columns: minmax(0, 1fr) auto`. The panel contains wide <pre>
+  code blocks, so its max-content width is enormous; an `auto` track sizes to
+  max-content, it took the entire row, and `minmax(0, 1fr)` — whose minimum is
+  0 — obligingly collapsed the main content to ZERO PIXELS.
+
+  The products were fetched, the components rendered, nothing threw. The page
+  was simply blank. Naming an explicit min and max for the panel track fixes
+  it, and `min-width: 0` on the main column stops the same class of overflow
+  bug coming back from the other direction.
+*/
+.shell--panel-open .body {
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 30rem);
+}
+
+.main {
+  padding: 1.5rem 1.25rem 4rem;
+  max-width: 74rem;
+  width: 100%;
+  margin: 0 auto;
+  /* Grid and flex items default to min-width:auto, which means "never shrink
+     below your content". Any wide child — a table, a <pre>, a long URL — then
+     blows the layout out. `min-width: 0` is the standard counter and belongs
+     on essentially every grid/flex item that holds arbitrary content. */
+  min-width: 0;
+}
+
+@media (max-width: 1023px) {
+  /* Below this width the panel would squeeze the app to nothing, so it
+     becomes a full-width overlay-ish block underneath instead. */
+  .shell--panel-open .body { grid-template-columns: 1fr; }
+  .nav__link { padding: 0.35rem 0.45rem; font-size: 0.82rem; }
+  .brand__note { display: none; }
+}

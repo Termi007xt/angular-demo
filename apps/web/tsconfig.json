@@ -1,0 +1,96 @@
+/*
+  ============================================================================
+  STRICTNESS IS TURNED ALL THE WAY UP, ON DAY ONE
+  ============================================================================
+
+  Every flag below is from §4.1 of the team migration guide. They are here on
+  day one because retrofitting strict mode into an existing codebase is
+  genuinely miserable — you get thousands of errors at once, someone disables
+  a flag "temporarily", and it never comes back on.
+
+  If you are coming from React + JavaScript, expect this file to slow you down
+  for about three weeks. That is the deal you are making: the compiler stops a
+  category of bug that JS ships to production, in exchange for being told
+  "no" more often up front.
+
+  THE TWO THAT MATTER MOST:
+
+  1. `noUncheckedIndexedAccess` — the one people disable in frustration.
+     `arr[0]` genuinely can be `undefined`, and pretending otherwise is the
+     single most common runtime crash in JavaScript. Leave it on.
+
+  2. `strictTemplates` (below, in angularCompilerOptions) — the prize.
+     It extends type checking INTO YOUR HTML. A misspelled property or a
+     wrong-typed input becomes a build error instead of a runtime `undefined`.
+     There is no React equivalent: JSX gets you prop types on components, but
+     nothing checks `{user.nmae}` inside a `<div>`. Without this flag you keep
+     the exact failure mode you moved to Angular to escape.
+*/
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    /* --- the strict family ------------------------------------------- */
+    "strict": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+
+    /* --- unused-code hygiene ------------------------------------------
+       These two catch dead code that agents in particular tend to leave
+       behind after a refactor. Cheap to satisfy, and they keep generated
+       code from accumulating quietly. */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+
+    /* --- module + build ----------------------------------------------- */
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve"
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+
+    /* Type-check every binding in every template against the component
+       class. Non-negotiable in a serious codebase. */
+    "strictTemplates": true,
+
+    /* Every injected dependency must have a resolvable type. Stops
+       `inject()` silently handing you `any`. */
+    "strictInjectionParameters": true,
+
+    /* Inputs marked `readonly`/`protected` cannot be written from a parent
+       template. Enforces the direction of data flow. */
+    "strictInputAccessModifiers": true,
+
+    /* Every component/directive/pipe must be standalone. This is what makes
+       "never write an NgModule" a compiler rule instead of a code-review
+       argument. */
+    "strictStandalone": true,
+
+    /* Type-check host bindings too, not just templates. */
+    "typeCheckHostBindings": true,
+
+    /* Angular's extended diagnostics catch things like a missing `track`,
+       a nullish coalescing on a non-nullable value, or an unused standalone
+       import. Default severity is "warning"; warnings get ignored, so we
+       promote them to errors. */
+    "extendedDiagnostics": {
+      "defaultCategory": "error"
+    }
+  },
+  "files": [],
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ]
+}

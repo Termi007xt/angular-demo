@@ -1,0 +1,41 @@
+.head {
+  margin-bottom: 1.6rem;
+  max-width: 62ch;
+}
+
+.head__title {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.6rem, 3.4vw, 2.1rem);
+  line-height: 1.15;
+}
+
+.head__lede {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+
+.head__actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.foot {
+  margin-top: 2rem;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  max-width: 68ch;
+}
+
+.foot__title { margin: 0 0 0.4rem; font-size: 1rem; }
+
+.foot__body {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.65;
+  color: var(--text);
+}

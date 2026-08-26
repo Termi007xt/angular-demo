@@ -1,0 +1,116 @@
+@if (product.isLoading()) {
+  <div class="loading"><app-spinner label="Loading product" /> Loading…</div>
+} @else if (product.error()) {
+  <app-error-state [error]="product.error()" (retry)="product.reload()" />
+} @else if (product.value(); as item) {
+  <!--
+    `@else if (expr; as name)` narrows AND binds in one step.
+    `item` is `Product` inside this block — not `Product | undefined` — so
+    nothing below needs a non-null assertion.
+  -->
+  <article class="detail">
+    <div class="detail__media">
+      <!--
+        [ngSrc] + priority, not [src].
+
+        This is the Largest Contentful Paint element on this screen, so it
+        must NOT be lazy-loaded. `priority` tells NgOptimizedImage to emit
+        fetchpriority="high" and a preload link, and to skip loading="lazy".
+
+        Exactly one image per screen should carry `priority`. Marking several
+        is the common mistake — it makes them compete and helps none of them.
+      -->
+      <img
+        [ngSrc]="item.imageUrl"
+        [alt]="item.name"
+        width="640"
+        height="480"
+        priority
+      />
+    </div>
+
+    <div class="detail__info">
+      <p class="detail__category">{{ item.category }}</p>
+      <h1 class="detail__name">{{ item.name }}</h1>
+
+      @if (item.rating; as rating) {
+        <p class="detail__rating">
+          <span class="detail__stars" aria-hidden="true">{{ '★'.repeat(5) }}</span>
+          {{ rating.average.toFixed(1) }} out of 5 · {{ rating.count }} reviews
+        </p>
+      } @else {
+        <p class="detail__rating detail__rating--none">Not rated yet</p>
+      }
+
+      <p class="detail__description">{{ item.description }}</p>
+
+      <p class="detail__price">{{ item.price | money }}</p>
+
+      @if (item.inStock) {
+        <div class="detail__buy">
+          <div class="stepper" role="group" aria-label="Quantity">
+            <button type="button" class="stepper__btn" (click)="changeQuantity(-1)" aria-label="Decrease quantity">
+              −
+            </button>
+            <span class="stepper__value" aria-live="polite">{{ quantity() }}</span>
+            <button type="button" class="stepper__btn" (click)="changeQuantity(1)" aria-label="Increase quantity">
+              +
+            </button>
+          </div>
+
+          <button type="button" class="btn" (click)="addToCart(item)">
+            Add {{ quantity() }} to cart
+          </button>
+
+          @if (inCart() > 0) {
+            <span class="detail__incart">{{ inCart() }} already in cart</span>
+          }
+        </div>
+      } @else {
+        <p class="detail__soldout">Currently sold out.</p>
+      }
+
+      <!--
+        The directive in action. Clicking copies the SKU — behaviour attached
+        to an ordinary <button> without wrapping it in anything.
+      -->
+      <p class="detail__sku">
+        SKU
+        <button type="button" class="sku" [appCopyToClipboard]="item.id">{{ item.id }}</button>
+      </p>
+
+      <p class="detail__hint">
+        Change the quantity, then click a related product below. The quantity
+        resets to 1 — that is <code>linkedSignal</code>, not an effect.
+      </p>
+    </div>
+  </article>
+
+  <!--
+    @defer on the SLOW endpoint (~1200ms). Scroll down and watch the network
+    tab: neither the review component's JavaScript nor its request exists
+    until this block enters the viewport.
+  -->
+  @defer (on viewport) {
+    <app-review-list [productId]="item.id" />
+  } @placeholder (minimum 200ms) {
+    <div class="defer-slot">Reviews load when you scroll here.</div>
+  } @loading (minimum 300ms) {
+    <div class="defer-slot">Fetching reviews…</div>
+  } @error {
+    <div class="defer-slot">Reviews are unavailable.</div>
+  }
+
+  @if (related().length > 0) {
+    <section class="related">
+      <h2 class="related__title">Goes well with</h2>
+      <div class="related__grid">
+        @for (other of related(); track other.id) {
+          <app-product-card [product]="other" [inCart]="cart.quantityOf(other.id)" />
+        }
+      </div>
+    </section>
+  }
+} @else {
+  <p>That product does not exist.</p>
+}

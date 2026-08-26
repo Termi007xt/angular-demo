@@ -1,0 +1,209 @@
+<!--
+  The explain panel's template.
+
+  This file is a good place to read Angular's built-in control flow in one
+  sitting: @if / @else, @for / @empty, and @switch / @case / @default all
+  appear below.
+
+  If you are used to JSX, the mental shift is that these are COMPILER
+  CONSTRUCTS, not expressions. `@if` does not evaluate to a value you can
+  assign — it is a block the compiler turns into targeted DOM instructions.
+  That is why you cannot write `{cond ? <A/> : <B/>}` inline, and why
+  `.map()` has no place here.
+-->
+
+@if (open()) {
+  <aside class="panel" aria-label="What is happening on this screen">
+    @if (lesson(); as current) {
+      <!--
+        `@if (expr; as name)` binds the narrowed, non-null value to `name`
+        for the whole block. This is the idiomatic replacement for
+        `lesson()!.title` — the compiler now KNOWS it is non-null, so no
+        assertion is needed anywhere below.
+
+        React's closest equivalent is `{lesson && <Panel lesson={lesson} />}`,
+        which narrows inside the JSX expression the same way.
+      -->
+      <header class="panel__head">
+        <div>
+          <p class="panel__eyebrow">What's happening on this screen</p>
+          <h2 class="panel__title">{{ current.title }}</h2>
+        </div>
+        <button type="button" class="panel__close" (click)="close()" aria-label="Close panel">×</button>
+      </header>
+
+      <p class="panel__summary">{{ current.summary }}</p>
+
+      <nav class="tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          class="tabs__btn"
+          [class.tabs__btn--active]="tab() === 'concepts'"
+          [attr.aria-selected]="tab() === 'concepts'"
+          (click)="select('concepts')"
+        >
+          Concepts <span class="tabs__count">{{ current.concepts.length }}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="tabs__btn"
+          [class.tabs__btn--active]="tab() === 'compare'"
+          [attr.aria-selected]="tab() === 'compare'"
+          (click)="select('compare')"
+        >
+          vs React
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="tabs__btn"
+          [class.tabs__btn--active]="tab() === 'gotchas'"
+          [attr.aria-selected]="tab() === 'gotchas'"
+          (click)="select('gotchas')"
+        >
+          Gotchas <span class="tabs__count">{{ gotchaCount() }}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="tabs__btn"
+          [class.tabs__btn--active]="tab() === 'questions'"
+          [attr.aria-selected]="tab() === 'questions'"
+          (click)="select('questions')"
+        >
+          Q&A <span class="tabs__count">{{ questionCount() }}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="tabs__btn"
+          [class.tabs__btn--active]="tab() === 'signals'"
+          [attr.aria-selected]="tab() === 'signals'"
+          (click)="select('signals')"
+        >
+          Live signals
+        </button>
+      </nav>
+
+      <div class="panel__body" role="tabpanel">
+        <!--
+          @switch is the template's answer to a switch statement. Like @if it
+          is a compiler construct: exactly one branch is instantiated, and the
+          others do not exist in the DOM at all.
+        -->
+        @switch (tab()) {
+          @case ('concepts') {
+            @for (concept of current.concepts; track concept.name) {
+              <article class="concept">
+                <h3 class="concept__name">{{ concept.name }}</h3>
+                <p class="concept__what">{{ concept.whatItIs }}</p>
+
+                <p class="concept__label">Why Angular does it this way</p>
+                <p class="concept__text">{{ concept.whyAngularDoesThis }}</p>
+
+                <p class="concept__label">You would have written</p>
+                <p class="concept__react"><code>{{ concept.reactEquivalent }}</code></p>
+
+                <p class="concept__file">Read: <code>{{ concept.file }}</code></p>
+              </article>
+            } @empty {
+              <p class="panel__none">No concepts recorded for this screen yet.</p>
+            }
+          }
+
+          @case ('compare') {
+            <app-code-compare
+              [reactTitle]="current.comparison.reactTitle"
+              [react]="current.comparison.react"
+              [angularTitle]="current.comparison.angularTitle"
+              [angular]="current.comparison.angular"
+              [takeaway]="current.comparison.takeaway"
+            />
+          }
+
+          @case ('gotchas') {
+            @for (gotcha of current.gotchas; track gotcha.symptom) {
+              <article class="gotcha">
+                <p class="gotcha__symptom">{{ gotcha.symptom }}</p>
+                <p class="gotcha__row"><span class="gotcha__key">Cause</span>{{ gotcha.cause }}</p>
+                <p class="gotcha__row"><span class="gotcha__key">Fix</span>{{ gotcha.fix }}</p>
+              </article>
+            } @empty {
+              <p class="panel__none">Nothing to trip over on this screen.</p>
+            }
+          }
+
+          @case ('questions') {
+            @for (qa of current.questions; track qa.question) {
+              <details class="qa">
+                <summary class="qa__q">{{ qa.question }}</summary>
+                <p class="qa__a">{{ qa.answer }}</p>
+              </details>
+            } @empty {
+              <p class="panel__none">No questions recorded yet.</p>
+            }
+          }
+
+          @case ('signals') {
+            <p class="panel__hint">
+              Live values, polled twice a second while this panel is open. The
+              <strong>recalcs</strong> column counts how many times each
+              <code>computed()</code> actually re-evaluated — interact with the
+              page and watch which numbers move and which stay put. That is
+              memoisation you can see. A dash means the signal is only being
+              watched, so no count is available.
+            </p>
+
+            <table class="signals">
+              <thead>
+                <tr>
+                  <th scope="col">Signal</th>
+                  <th scope="col">Value</th>
+                  <th scope="col" class="signals__num">Recalcs</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (entry of entries(); track entry.label) {
+                  <tr>
+                    <td><code>{{ entry.label }}</code></td>
+                    <td class="signals__value">{{ entry.value }}</td>
+                    <!--
+                      A dash, not 0, when the entry is merely watched rather
+                      than wrapped — there is no count to show, and printing 0
+                      would claim "never recomputed", which is a different and
+                      false statement.
+                    -->
+                    <td class="signals__num">{{ entry.recomputations ?? '—' }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="3" class="panel__none">
+                      Nothing registered on this screen. Visit the catalog or cart.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+
+          @default {
+            <p class="panel__none">Pick a tab.</p>
+          }
+        }
+      </div>
+    } @else {
+      <!-- @else attaches to the @if above. No wrapper element required. -->
+      <header class="panel__head">
+        <h2 class="panel__title">No lesson here</h2>
+        <button type="button" class="panel__close" (click)="close()" aria-label="Close panel">×</button>
+      </header>
+      <p class="panel__summary">
+        This route has no lesson attached. Every routed screen in this app
+        declares one in its <code>*.lesson.ts</code> file and wires it through
+        <code>app.routes.ts</code>.
+      </p>
+    }
+  </aside>
+}

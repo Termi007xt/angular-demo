@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.angular/
+*.tsbuildinfo
+
+# Test / tooling output
+coverage/
+.playwright-mcp/
+playwright-report/
+test-results/
+*.png
+
+# Editors
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+npm-debug.log*
+yarn-error.log*
+*.log
+
+# Local env — note this project uses RUNTIME config (/config.json), not
+# build-time env files. See docs/adr/ADR-0007. Nothing here should be needed.
+.env
+.env.local
